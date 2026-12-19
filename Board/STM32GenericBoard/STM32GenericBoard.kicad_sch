@@ -9175,7 +9175,6 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "3389d8d0-3bf2-450f-a002-e70d8accfca0")
 		(property "Reference" "#PWR04"
 			(at 60.96 24.13 0)
@@ -9189,7 +9188,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 60.96 15.24 0)
+			(at 59.944 12.954 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13174,7 +13173,6 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "bd8d503f-7583-4e9c-a358-813364499ac9")
 		(property "Reference" "#PWR05"
 			(at 63.5 24.13 0)
@@ -13188,7 +13186,7 @@
 			)
 		)
 		(property "Value" "+3.3VA"
-			(at 63.5 15.24 0)
+			(at 65.024 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

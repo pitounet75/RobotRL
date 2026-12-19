@@ -1,0 +1,654 @@
+{
+ "C1": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 76.5875,
+  "y": 73.26,
+  "alts": []
+ },
+ "C10": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 71.855,
+  "y": 76.05,
+  "alts": []
+ },
+ "C11": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 73.0,
+  "y": 74.26,
+  "alts": []
+ },
+ "C112972": {
+  "lib": "Crystal",
+  "fp": "Crystal_SMD_3225-4Pin_3.2x2.5mm",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 69.9,
+  "y": 73.15,
+  "alts": [
+   "Crystal_SMD_Abracon_ABM8G-4Pin_3.2x2.5mm",
+   "Crystal_SMD_TXC_7M-4Pin_3.2x2.5mm",
+   "Crystal_SMD_WE_CFPX-180-4Pin_3.2x2.5mm"
+  ]
+ },
+ "C12": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 73.0,
+  "y": 72.26,
+  "alts": []
+ },
+ "C13": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0805_2012Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 81.375,
+  "y": 95.7,
+  "alts": [
+   "Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal",
+   "Crystal_C26-LF_D2.1mm_L6.5mm_Vertical",
+   "Crystal_C38-LF_D3.0mm_L8.0mm_Horizontal"
+  ]
+ },
+ "C14": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0805_2012Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 73.425,
+  "y": 97.7,
+  "alts": [
+   "Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal",
+   "Crystal_C26-LF_D2.1mm_L6.5mm_Vertical",
+   "Crystal_C38-LF_D3.0mm_L8.0mm_Horizontal"
+  ]
+ },
+ "C15": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 86.5,
+  "y": 63.0,
+  "alts": []
+ },
+ "C16": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 92.0,
+  "y": 60.8,
+  "alts": []
+ },
+ "C17": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 89.5,
+  "y": 63.0,
+  "alts": []
+ },
+ "C18": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 89.0,
+  "y": 55.3,
+  "alts": []
+ },
+ "C19": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 98.195,
+  "y": 67.57,
+  "alts": []
+ },
+ "C2": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 96.875,
+  "y": 67.57,
+  "alts": []
+ },
+ "C20": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0603_1608Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 96.75,
+  "y": 83.25,
+  "alts": []
+ },
+ "C21": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0603_1608Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 98.875,
+  "y": 69.55,
+  "alts": []
+ },
+ "C22": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 100.1,
+  "y": 99.575,
+  "alts": []
+ },
+ "C23": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0805_2012Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 99.775,
+  "y": 94.575,
+  "alts": [
+   "Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal",
+   "Crystal_C26-LF_D2.1mm_L6.5mm_Vertical",
+   "Crystal_C38-LF_D3.0mm_L8.0mm_Horizontal"
+  ]
+ },
+ "C24": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 84.35,
+  "y": 96.65,
+  "alts": []
+ },
+ "C25": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0805_2012Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 83.3,
+  "y": 99.475,
+  "alts": [
+   "Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal",
+   "Crystal_C26-LF_D2.1mm_L6.5mm_Vertical",
+   "Crystal_C38-LF_D3.0mm_L8.0mm_Horizontal"
+  ]
+ },
+ "C3": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 81.0,
+  "y": 64.55,
+  "alts": []
+ },
+ "C4": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 95.5,
+  "y": 82.75,
+  "alts": []
+ },
+ "C5": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 76.5875,
+  "y": 70.76,
+  "alts": []
+ },
+ "C6": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 81.375,
+  "y": 84.48,
+  "alts": []
+ },
+ "C7": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 76.77,
+  "y": 79.25,
+  "alts": []
+ },
+ "C8": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 76.77,
+  "y": 77.75,
+  "alts": []
+ },
+ "C9": {
+  "lib": "Capacitor_SMD",
+  "fp": "C_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 68.025,
+  "y": 85.95,
+  "alts": []
+ },
+ "D1": {
+  "lib": "Diode_SMD",
+  "fp": "D_0805_2012Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 69.5,
+  "y": 88.625,
+  "alts": [
+   "LED_0805_2012Metric",
+   "D_SOD-110",
+   "D_MicroSMP_LargeAnode"
+  ]
+ },
+ "D2": {
+  "lib": "Diode_SMD",
+  "fp": "D_SOD-123F",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 61.45,
+  "y": 72.2,
+  "alts": [
+   "Nexperia_CFP3_SOD-123W",
+   "D_1206_3216Metric",
+   "LED_1206_3216Metric"
+  ]
+ },
+ "D3": {
+  "lib": "Diode_SMD",
+  "fp": "D_SOD-123F",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 101.0,
+  "y": 103.0,
+  "alts": [
+   "Nexperia_CFP3_SOD-123W",
+   "D_1206_3216Metric",
+   "LED_1206_3216Metric"
+  ]
+ },
+ "D4": {
+  "lib": "Diode_SMD",
+  "fp": "D_SOD-123F",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 61.5,
+  "y": 78.955,
+  "alts": [
+   "Nexperia_CFP3_SOD-123W",
+   "D_1206_3216Metric",
+   "LED_1206_3216Metric"
+  ]
+ },
+ "Debug1": {
+  "lib": "Connector_PinHeader_2.54mm",
+  "fp": "PinHeader_1x05_P2.54mm_Horizontal",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 99.88,
+  "y": 57.5,
+  "alts": [
+   "PinHeader_1x05_P2.54mm_Vertical"
+  ]
+ },
+ "Encoder1": {
+  "lib": "Connector_JST",
+  "fp": "JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 110.125,
+  "y": 84.55,
+  "alts": []
+ },
+ "Encoder2": {
+  "lib": "Connector_JST",
+  "fp": "JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 124.125,
+  "y": 85.05,
+  "alts": []
+ },
+ "FB1": {
+  "lib": "Inductor_SMD",
+  "fp": "L_0805_2012Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 71.5,
+  "y": 86.0,
+  "alts": [
+   "L_1008_2520Metric",
+   "L_Changjiang_FTC322510S",
+   "L_Changjiang_FTC322512S"
+  ]
+ },
+ "GPIO1": {
+  "lib": "Connector_PinHeader_2.54mm",
+  "fp": "PinHeader_1x08_P2.54mm_Horizontal",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 106.5,
+  "y": 101.775,
+  "alts": [
+   "PinHeader_1x08_P2.54mm_Vertical"
+  ]
+ },
+ "I2C_2": {
+  "lib": "Connector_JST",
+  "fp": "JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 111.125,
+  "y": 64.05,
+  "alts": []
+ },
+ "I2C_3": {
+  "lib": "Connector_JST",
+  "fp": "JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 123.625,
+  "y": 64.05,
+  "alts": []
+ },
+ "J1": null,
+ "J3": {
+  "lib": "Connector_PinHeader_2.54mm",
+  "fp": "PinHeader_1x02_P2.54mm_Horizontal",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 60.15,
+  "y": 83.005,
+  "alts": [
+   "PinHeader_1x02_P2.54mm_Vertical",
+   "PinHeader_2x01_P2.54mm_Horizontal",
+   "PinHeader_2x01_P2.54mm_Vertical"
+  ]
+ },
+ "MOTOR_PS1": {
+  "lib": "Connector_PinHeader_2.54mm",
+  "fp": "PinHeader_1x02_P2.54mm_Horizontal",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 97.5,
+  "y": 104.05,
+  "alts": [
+   "PinHeader_1x02_P2.54mm_Vertical",
+   "PinHeader_2x01_P2.54mm_Horizontal",
+   "PinHeader_2x01_P2.54mm_Vertical"
+  ]
+ },
+ "MPU6050": {
+  "lib": "Sensor_Motion",
+  "fp": "InvenSense_QFN-24_4x4mm_P0.5mm",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 88.25,
+  "y": 59.25,
+  "alts": []
+ },
+ "Motors1": {
+  "lib": "Connector_JST",
+  "fp": "JST_EH_B4B-EH-A_1x04_P2.50mm_Vertical",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 85.0,
+  "y": 104.55,
+  "alts": [
+   "JST_EH_S4B-EH_1x04_P2.50mm_Horizontal",
+   "JST_XA_B04B-XASK-1-A_1x04_P2.50mm_Vertical",
+   "JST_XA_B04B-XASK-1_1x04_P2.50mm_Vertical"
+  ]
+ },
+ "R1": {
+  "lib": "Resistor_SMD",
+  "fp": "R_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 68.0,
+  "y": 97.0,
+  "alts": []
+ },
+ "R2": {
+  "lib": "Resistor_SMD",
+  "fp": "R_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 69.0,
+  "y": 90.2,
+  "alts": []
+ },
+ "R3": {
+  "lib": "Resistor_SMD",
+  "fp": "R_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 180,
+  "x": 60.43,
+  "y": 76.0,
+  "alts": []
+ },
+ "R4": {
+  "lib": "Resistor_SMD",
+  "fp": "R_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 84.0,
+  "y": 56.75,
+  "alts": []
+ },
+ "R5": {
+  "lib": "Resistor_SMD",
+  "fp": "R_0402_1005Metric",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 87.5,
+  "y": 55.3,
+  "alts": []
+ },
+ "SPI_2": {
+  "lib": "Connector_JST",
+  "fp": "JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 124.0,
+  "y": 94.05,
+  "alts": []
+ },
+ "SW1": {
+  "lib": "Button_Switch_SMD",
+  "fp": "SW_SPDT_PCM12",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 71.225,
+  "y": 104.5,
+  "alts": []
+ },
+ "Screen1": {
+  "lib": "Connector_JST",
+  "fp": "JST_SH_BM10B-SRSS-TB_1x10-1MP_P1.00mm_Vertical",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 67.875,
+  "y": 60.0,
+  "alts": []
+ },
+ "Servo1": {
+  "lib": "Connector_PinHeader_2.54mm",
+  "fp": "PinHeader_1x03_P2.54mm_Horizontal",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 61.285,
+  "y": 88.1,
+  "alts": [
+   "PinHeader_1x03_P2.54mm_Vertical"
+  ]
+ },
+ "Servo2": {
+  "lib": "Connector_PinHeader_2.54mm",
+  "fp": "PinHeader_1x03_P2.54mm_Horizontal",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 61.285,
+  "y": 93.1,
+  "alts": [
+   "PinHeader_1x03_P2.54mm_Vertical"
+  ]
+ },
+ "Servo3": {
+  "lib": "Connector_PinHeader_2.54mm",
+  "fp": "PinHeader_1x03_P2.54mm_Horizontal",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 61.325,
+  "y": 97.84,
+  "alts": [
+   "PinHeader_1x03_P2.54mm_Vertical"
+  ]
+ },
+ "ServoAlim1": {
+  "lib": "Connector_PinHeader_2.54mm",
+  "fp": "PinHeader_1x02_P2.54mm_Horizontal",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 58.775,
+  "y": 102.5,
+  "alts": [
+   "PinHeader_1x02_P2.54mm_Vertical",
+   "PinHeader_2x01_P2.54mm_Horizontal",
+   "PinHeader_2x01_P2.54mm_Vertical"
+  ]
+ },
+ "U1": {
+  "lib": "Package_QFP",
+  "fp": "LQFP-100_14x14mm_P0.5mm",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 87.375,
+  "y": 74.375,
+  "alts": [
+   "TQFP-100_14x14mm_P0.5mm"
+  ]
+ },
+ "U2": {
+  "lib": "Package_TO_SOT_SMD",
+  "fp": "SOT-223-3_TabPin2",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 90,
+  "x": 74.875,
+  "y": 92.2,
+  "alts": []
+ },
+ "U4": null,
+ "UART_1": {
+  "lib": "Connector_JST",
+  "fp": "JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 110.625,
+  "y": 74.05,
+  "alts": []
+ },
+ "UART_2": {
+  "lib": "Connector_JST",
+  "fp": "JST_GH_BM05B-GHS-TBT_1x05-1MP_P1.25mm_Vertical",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 0,
+  "x": 124.125,
+  "y": 74.05,
+  "alts": []
+ },
+ "gound1": {
+  "lib": "Connector_PinHeader_2.54mm",
+  "fp": "PinHeader_1x08_P2.54mm_Horizontal",
+  "pos_err": 0.0,
+  "size_err": 0.0,
+  "rot": 270,
+  "x": 124.24,
+  "y": 105.425,
+  "alts": [
+   "PinHeader_1x08_P2.54mm_Vertical"
+  ]
+ }
+}

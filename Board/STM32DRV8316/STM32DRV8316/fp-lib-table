@@ -1,0 +1,7 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "AO4406AL") (type "KiCad") (uri "${KIPRJMOD}/AO4406AL") (options "") (descr "AO4406AL SOIC-8"))
+	(lib (name "ICM-45686") (type "KiCad") (uri "${KIPRJMOD}/ICM_45686/ICM-45686.pretty") (options "") (descr "ICM-45686"))
+	(lib (name "footprints") (type "KiCad") (uri "${KIPRJMOD}/ul_DRV8316CRRGFR/KiCADv6/footprints.pretty") (options "") (descr "DRV8316CRRGFR VQFN-40"))
+	(lib (name "ICM-45686") (type "KiCad") (uri "${KIPRJMOD}/ICM_45686/ICM-45686.pretty") (options "") (descr ""))
+)

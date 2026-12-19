@@ -40,6 +40,9 @@ ESP32MT6835Setup/include/mt6835_restore_map.h
 **/*.kicad_prl
 Board/**/Manufacturing/
 Board/**/Manufacturing.zip
+Board/**/_autosave-*
+Board/**/fp-info-cache
+Board/**/#auto_saved_files#
 
 # ODrive / tooling artifacts (do not commit)
 ODrive/gcc-arm-none-eabi*/
