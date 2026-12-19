@@ -132,6 +132,12 @@ def main(path: str) -> int:
                   f"  → maintien statique jusqu'a {ang}")
             if wheel_r:
                 print(f"  poussee max au sol        : {sum(efforts) / wheel_r:.1f} N  ≈ {sum(efforts) / wheel_r / total_m:.1f} m/s² d'acceleration")
+                n_wheels = len(efforts)
+                for mu in (0.5, 1.0):
+                    slip = mu * total_m * G / n_wheels * wheel_r
+                    print(f"  couple max avant patinage : {slip:.3f} N.m par roue avec frottement mu={mu}")
+                if max(efforts) > total_m * G / len(efforts) * wheel_r:
+                    warnings.append("couple max > limite de patinage meme avec mu=1 : les roues patineront")
 
     print()
     for w in warnings:

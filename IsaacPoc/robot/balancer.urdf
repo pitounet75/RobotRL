@@ -64,8 +64,9 @@
     <child link="left_wheel"/>
     <origin xyz="0 0.085 0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <!-- effort = couple max a la roue [N.m] ; velocity = vitesse max [rad/s] -->
-    <limit effort="1.0" velocity="60.0"/>
+    <!-- effort = couple max a la roue [N.m] ; velocity = vitesse max [rad/s].
+         0.3 N.m : sous la limite de patinage mu*N*r = 1.0 * 6.4 N * 0.05 m = 0.32 N.m. -->
+    <limit effort="0.3" velocity="60.0"/>
     <dynamics damping="0.0" friction="0.0"/>
   </joint>
 
@@ -94,7 +95,7 @@
     <child link="right_wheel"/>
     <origin xyz="0 -0.085 0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <limit effort="1.0" velocity="60.0"/>
+    <limit effort="0.3" velocity="60.0"/>
     <dynamics damping="0.0" friction="0.0"/>
   </joint>
 

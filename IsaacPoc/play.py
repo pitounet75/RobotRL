@@ -10,7 +10,8 @@ Critere de reussite (sans fenetre) : 1024 robots, 20 s chacun, depart incline au
   - >= 95 % des robots tiennent les 20 s ;
   - apres la premiere seconde : tangage moyen < 2 deg, vitesse moyenne < 0.1 m/s,
     rotation moyenne < 0.2 rad/s (sans ces deux-la, "tenir en tournant en rond" passait) ;
-  - derive < 0.5 m a la fin.
+  - derive < 1 m a la fin (reference : le LQR de tools/lqr_test.py derive de ~0.6 m,
+    le temps de freiner depuis une vitesse initiale jusqu'a 1 m/s).
 """
 
 import argparse
@@ -110,6 +111,7 @@ def main() -> int:
         mean_yaw = (abs_yaw_sum[ok].sum() / (k * (steps - settle))).item() if ok.any() else float("nan")
         max_drift = drift[ok].max().item() if ok.any() else float("nan")
         med_drift = drift[ok].median().item() if ok.any() else float("nan")
+        far = (drift[ok] > 1.0).float().mean().item() * 100 if ok.any() else float("nan")
 
         print(f"\n=== Evaluation : {n} robots, {args.duration:.0f} s, depart incline jusqu'a "
               f"{math.degrees(env_cfg.init_pitch_range):.0f} deg")
@@ -117,9 +119,10 @@ def main() -> int:
         print(f"  tangage moyen |p|       : {mean_pitch:6.2f} deg (objectif < 2 deg, apres 1 s)")
         print(f"  vitesse moyenne |v|     : {mean_vel:6.3f} m/s (objectif < 0.1 m/s)")
         print(f"  rotation moyenne |lacet|: {mean_yaw:6.3f} rad/s (objectif < 0.2 rad/s)")
-        print(f"  derive mediane / max    : {med_drift:6.3f} / {max_drift:.3f} m (objectif max < 0.5 m)")
+        print(f"  derive mediane / max    : {med_drift:6.3f} / {max_drift:.3f} m (objectif max < 1 m)"
+              f"  — {far:.1f} % des robots a plus de 1 m")
         print(f"  couple max utilise      : {peak_torque.max().item():6.3f} N.m (limite {env_cfg.max_torque})")
-        passed = survival >= 95 and mean_pitch < 2 and mean_vel < 0.1 and mean_yaw < 0.2 and max_drift < 0.5
+        passed = survival >= 95 and mean_pitch < 2 and mean_vel < 0.1 and mean_yaw < 0.2 and max_drift < 1.0
         print("RESULTAT :", "REUSSI" if passed else "PAS ENCORE", flush=True)
 
         if not args.gui or not app.is_running():

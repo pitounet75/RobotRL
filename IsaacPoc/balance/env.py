@@ -18,7 +18,7 @@ import torch
 import isaaclab.sim as sim_utils
 from isaaclab.assets import Articulation
 from isaaclab.envs import DirectRLEnv
-from isaaclab.sim.spawners.from_files import GroundPlaneCfg, spawn_ground_plane
+from isaaclab.sim.spawners.from_files import spawn_ground_plane
 from isaaclab.utils.math import sample_uniform
 
 from .env_cfg import BalanceEnvCfg
@@ -35,13 +35,13 @@ class BalanceEnv(DirectRLEnv):
         # Somme de chaque terme de recompense sur l'episode → courbes TensorBoard separees.
         self._episode_sums = {
             k: torch.zeros(self.num_envs, device=self.device)
-            for k in ("alive", "upright", "still", "no_spin", "torque")
+            for k in ("alive", "upright", "still", "no_spin", "yaw_quad", "torque")
         }
 
     # ------------------------------------------------------------------ scene
     def _setup_scene(self) -> None:
         self.robot = Articulation(self.cfg.robot_cfg)
-        spawn_ground_plane(prim_path="/World/ground", cfg=GroundPlaneCfg())
+        spawn_ground_plane(prim_path="/World/ground", cfg=self.cfg.ground_cfg)
         self.scene.clone_environments(copy_from_source=False)
         if self.device == "cpu":
             self.scene.filter_collisions(global_prim_paths=[])
@@ -102,6 +102,7 @@ class BalanceEnv(DirectRLEnv):
             "upright": c.rew_upright * torch.exp(-((pitch / c.sigma_pitch) ** 2)) * alive,
             "still": c.rew_still * torch.exp(-((lin_vel / c.sigma_lin_vel) ** 2)) * alive,
             "no_spin": c.rew_no_spin * torch.exp(-((yaw_rate / c.sigma_yaw_rate) ** 2)) * alive,
+            "yaw_quad": c.rew_yaw_quad * yaw_rate**2,
             "torque": c.rew_torque * (self.torques**2).sum(dim=1),
         }
         # x dt : la recompense devient "par seconde" au lieu de "par pas" (convention Isaac Lab).
@@ -147,15 +148,20 @@ class BalanceEnv(DirectRLEnv):
         # Vitesses : avance v le long de x (le robot n'a pas encore tourne), tangage w_p.
         v0 = sample_uniform(-self.cfg.init_lin_vel_range, self.cfg.init_lin_vel_range, (n,), self.device)
         w_p0 = sample_uniform(-self.cfg.init_pitch_rate_range, self.cfg.init_pitch_rate_range, (n,), self.device)
+        yaw0 = sample_uniform(-self.cfg.init_yaw_rate_range, self.cfg.init_yaw_rate_range, (n,), self.device)
         root[:, 7:13] = 0.0
         root[:, 7] = v0
         root[:, 11] = w_p0
+        root[:, 12] = yaw0
         self.robot.write_root_pose_to_sim(root[:, :7], env_ids)
-        self.robot.write_root_velocity_to_sim(root[:, 7:], env_ids)
+        # "link" : vitesse de l'origine de base_link (l'essieu), pas du centre de masse.
+        self.robot.write_root_link_velocity_to_sim(root[:, 7:], env_ids)
 
-        # Roues coherentes avec le roulement sans glissement : v = r (w_roue + w_p).
+        # Roues coherentes avec le roulement sans glissement : chaque roue avance a
+        # v -/+ lacet * demi-voie (gauche = +y), et w_roue = v_roue / r - w_p.
         joint_pos = self.robot.data.default_joint_pos[env_ids]
-        joint_vel = (v0 / self.cfg.wheel_radius - w_p0).unsqueeze(1).repeat(1, joint_pos.shape[1])
+        d, r = self.cfg.wheel_half_track, self.cfg.wheel_radius
+        joint_vel = torch.stack([(v0 - yaw0 * d) / r - w_p0, (v0 + yaw0 * d) / r - w_p0], dim=1)
         self.robot.write_joint_state_to_sim(joint_pos, joint_vel, None, env_ids)
 
         self.actions[env_ids] = 0.0

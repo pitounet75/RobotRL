@@ -9,7 +9,8 @@ Verifie sans RL que le modele physique se comporte comme prevu :
   2. Pose sur le sol : l'essieu doit etre a ~0.05 m (rayon de roue).
   3. Lache incline de 0.02 rad, couple nul : l'angle doit croitre
      a peu pres comme exp(t / tau), tau ~ 140 ms (cf. inspect_urdf.py).
-  4. Couple positif sur les deux roues : le robot doit partir vers +x.
+  4. Couple positif sur les deux roues : le robot doit partir vers +x, sans patiner
+     (vitesse deduite des roues = vitesse reelle).
 """
 
 import argparse
@@ -49,7 +50,7 @@ def robot_cfg() -> ArticulationCfg:
         ),
         init_state=ArticulationCfg.InitialStateCfg(pos=(0.0, 0.0, 0.05)),
         actuators={"wheels": ImplicitActuatorCfg(joint_names_expr=[".*_wheel_joint"],
-                                                 effort_limit_sim=1.0, stiffness=0.0, damping=0.0)},
+                                                 effort_limit_sim=0.3, stiffness=0.0, damping=0.0)},
     )
 
 
@@ -69,7 +70,9 @@ def place(robot: Articulation, pitch: float) -> None:
 
 def main() -> int:
     sim = sim_utils.SimulationContext(sim_utils.SimulationCfg(dt=DT, device="cuda:0"))
-    sim_utils.GroundPlaneCfg().func("/World/ground", sim_utils.GroundPlaneCfg())
+    ground = sim_utils.GroundPlaneCfg(physics_material=sim_utils.RigidBodyMaterialCfg(
+        static_friction=1.0, dynamic_friction=1.0, friction_combine_mode="max"))
+    ground.func("/World/ground", ground)
     sim_utils.DomeLightCfg(intensity=2000.0).func("/World/light", sim_utils.DomeLightCfg(intensity=2000.0))
     robot = Articulation(robot_cfg())
     sim.reset()
@@ -132,15 +135,24 @@ def main() -> int:
         ok = False
 
     # 4. sens du couple
-    print("\n=== 4. Couple +0.3 N.m sur les deux roues pendant 0.3 s")
+    print("\n=== 4. Couple +0.1 N.m sur les deux roues pendant 0.1 s (sens et patinage)")
     place(robot, 0.0)
     x0 = robot.data.root_pos_w[0, 0].item()
-    step(int(0.3 / DT), torque=0.3)
+    step(int(0.1 / DT), torque=0.1)  # court : mesurer avant que le robot ne bascule
     dx = robot.data.root_pos_w[0, 0].item() - x0
     wv = robot.data.joint_vel[0].tolist()
     print(f"  deplacement x = {dx:+.3f} m, vitesses roues = {[round(w, 1) for w in wv]} rad/s, pitch = {math.degrees(pitch_of(robot)):+.1f}°")
     if dx <= 0:
         print("  ECHEC : couple positif ne fait pas avancer vers +x")
+        ok = False
+    # Sans patinage, la vitesse au sol = r * (w_roue + w_tangage) = vitesse reelle du robot.
+    v_wheels = 0.05 * (sum(wv) / 2 + robot.data.root_ang_vel_b[0, 1].item())
+    # root_link = repere de base_link = l'essieu. (root_lin_vel_b serait le centre de masse,
+    # 12 cm plus haut : quand le corps bascule, il recule par rapport a l'essieu.)
+    v_true = robot.data.root_link_lin_vel_b[0, 0].item()
+    print(f"  vitesse par les roues = {v_wheels:+.3f} m/s, vitesse reelle = {v_true:+.3f} m/s")
+    if abs(v_wheels - v_true) > 0.05 + 0.1 * abs(v_true):
+        print("  ECHEC : les roues PATINENT (couple trop fort pour le frottement)")
         ok = False
 
     print("\nRESULTAT :", "OK" if ok else "ECHEC", flush=True)
