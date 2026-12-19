@@ -42,6 +42,7 @@ sans patinage (0,93 m/s par les roues, 0,86 m/s réels).
 | `train.py` | entraîne ; un dossier par essai dans `logs/rsl_rl/isaacpoc_balance/`, réglages copiés dans `params/` |
 | `play.py` | évalue un modèle (critère chiffré) ou le montre avec `--gui` ; relit les `--set` de l'essai |
 | `tools/lqr_test.py` | **contrôleur classique dans le même environnement** : si lui échoue, l'env est cassé |
+| `viz.py` | **visualise sans le rendu d'Isaac** : vidéo MP4 + courbes dans `logs/viz/` (politique ou `--lqr`) |
 
 ```
 H:\isaac_env_v5\python.exe IsaacPoc/tools/lqr_test.py                    # l'env est-il sain ?
@@ -50,6 +51,8 @@ H:\isaac_env_v5\python.exe IsaacPoc/train.py --run_name bruit --set agent.policy
 H:\isaac_env_v5\python.exe -m tensorboard.main --logdir IsaacPoc/logs/rsl_rl
 H:\isaac_env_v5\python.exe IsaacPoc/play.py                               # dernier essai, dernier modèle
 H:\isaac_env_v5\python.exe IsaacPoc/play.py --run <dossier> --checkpoint model_250.pt --gui
+H:\isaac_env_v5\python.exe IsaacPoc/viz.py --run <dossier> --checkpoint model_250.pt   # → logs/viz/*.mp4
+H:\isaac_env_v5\python.exe IsaacPoc/viz.py --lqr
 ```
 
 `--set` accepte n'importe quel réglage : `decimation=4`, `rew_still=2.0`,
@@ -71,6 +74,11 @@ moyen < 2°, vitesse moyenne < 0,1 m/s, rotation < 0,2 rad/s ; dérive max < 1 m
 | LQR discret 50 Hz (`tools/lqr_test.py`) | 100 % | 0,001 m/s | 0,000 rad/s | — / 0,64 m |
 | PPO, réglages par défaut, `model_250` (run `F_50hz`) | 95,8 % | 0,013 m/s | 0,034 rad/s | 0,53 / 1,32 m (11 % > 1 m) |
 | PPO, même run, `model_299` | 90,3 % | 0,029 m/s | 0,023 rad/s | 0,66 / 1,79 m |
+
+Ce que montre `viz.py` (`logs/viz/*.png`) : lancé à 1 m/s, **le LQR se penche en arrière
+jusqu'à −12° et s'arrête en ~1 s** ; la politique PPO ne se penche qu'à ~−5° et met ~3 s, d'où
+la dérive. Suspect : le bonus « vertical » (σ = 0,2 rad ≈ 11°) pénalise justement l'inclinaison
+qui sert à freiner. Il lui reste aussi un lacet résiduel constant de ~0,04 rad/s.
 
 Le robot appris **tient debout et quasi immobile**, mais pas encore aussi bien que le LQR, et
 il se dégrade en fin d'entraînement : le bruit d'exploration (`Policy/mean_noise_std`) s'effondre
@@ -119,6 +127,11 @@ il se dégrade en fin d'entraînement : le bruit d'exploration (`Policy/mean_noi
    `env_cfg.py` à 0,5 et relancer `tools/lqr_test.py` pour voir le patinage casser même le LQR.
 
 ## À noter
+
+- **La fenêtre d'Isaac Sim (`--gui`) plante sur cette machine** (segfault dans `rtx.scenedb.plugin.dll`
+  au premier rendu, même sur une scène vide ; pilote 610.88). Tout ce qui tourne sans fenêtre
+  marche. En attendant, `viz.py` produit une vidéo sans le rendu RTX. Pistes : vider le cache de
+  shaders de Kit, ou installer le pilote recommandé pour Isaac Sim 5.1.
 
 - Isaac Sim bloque souvent à `app.close()` sous Windows : les scripts sortent avec `os._exit`.
 - Deux entraînements en parallèle sur une RTX 3070 vont ~2,5× plus lentement au total qu'en série.
