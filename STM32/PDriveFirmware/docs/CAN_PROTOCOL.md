@@ -104,31 +104,77 @@ Codes `status` (communs à PARAM_REPLY et STORAGE_RESULT) :
 
 ### Table (`App/config/pd_params.[ch]`)
 
-Tous les paramètres ci-dessous sont sauvegardables (STORAGE op 1).
+Tous les paramètres sont sauvegardables (STORAGE op 1). Colonne **Phase** :
+
+- ✅ : **implémenté** (table, accès, règles, tests PC) ;
+- **1** : à faire en **phase 1** — nécessaire à la première rotation en boucle fermée
+  (étapes 0 à 8 de `PLAN.md` : calibration, boucle de courant, vitesse, sécurité de base) ;
+- **2** : **phase 2** — une fois les moteurs connus et mesurés (confort, réglage fin, protections avancées).
+
+« calibré » : rempli par la calibration (écrivable aussi à la main), « — » : pas de défaut utile tant qu'il n'est pas calibré.
 
 **Carte**
 
-| id | Nom | Type | Unité | Bornes | Défaut | Note |
-|---|---|---|---|---|---|---|
-| `0x0001` | `can.base_node` | u32 | | 0–61 | 16 (`0x10`) | effet immédiat ; moteurs désarmés |
-| `0x0002` | `can.cmd_timeout_ms` | u32 | ms | 0–10000 | 200 | watchdog des consignes, 0 = désactivé |
-| `0x0010` | `period.sys_heartbeat_ms` | u32 | ms | 0–60000 | 100 | 0 = désactivé (idem pour toutes les périodes) |
-| `0x0011` | `period.axis_heartbeat_ms` | u32 | ms | 0–60000 | 100 | |
-| `0x0012` | `period.encoder_ms` | u32 | ms | 0–60000 | 10 | |
-| `0x0013` | `period.iq_ms` | u32 | ms | 0–60000 | 0 | |
-| `0x0014` | `period.bus_ms` | u32 | ms | 0–60000 | 100 | |
-| `0x0015` | `period.wheel_vel_ms` | u32 | ms | 0–60000 | 0 | |
+| id | Nom | Type | Unité | Bornes | Défaut | Phase | Note |
+|---|---|---|---|---|---|---|---|
+| `0x0001` | `can.base_node` | u32 | | 0–61 | 16 (`0x10`) | ✅ | effet immédiat ; moteurs désarmés |
+| `0x0002` | `can.cmd_timeout_ms` | u32 | ms | 0–10000 | 200 | ✅ | watchdog des consignes, 0 = désactivé |
+| `0x0010` | `period.sys_heartbeat_ms` | u32 | ms | 0–60000 | 100 | ✅ | 0 = désactivé (idem pour toutes les périodes) |
+| `0x0011` | `period.axis_heartbeat_ms` | u32 | ms | 0–60000 | 100 | ✅ | |
+| `0x0012` | `period.encoder_ms` | u32 | ms | 0–60000 | 10 | ✅ | |
+| `0x0013` | `period.iq_ms` | u32 | ms | 0–60000 | 0 | ✅ | |
+| `0x0014` | `period.bus_ms` | u32 | ms | 0–60000 | 100 | ✅ | |
+| `0x0015` | `period.wheel_vel_ms` | u32 | ms | 0–60000 | 0 | ✅ | |
+| `0x0020` | `power.vbus_overvoltage_trip` | f32 | V | 0–30 | 18,0 | **1** | tension batterie au-delà → défaut, axes désarmés (4S : 16,8 V chargée) |
+| `0x0021` | `power.vbus_undervoltage_trip` | f32 | V | 0–30 | 12,0 | **1** | en dessous → défaut (4S : 3,0 V/élément) ; < overvoltage_trip |
+| `0x0022` | `power.regen_current_limit` | f32 | A | 0–20 | 1,0 | **1** | courant max renvoyé à la batterie au freinage (somme des deux axes) |
+| `0x0023` | `power.brake_enable` | bool | | | non | 2 | résistance de freinage R8 (PB5) |
+| `0x0024` | `power.brake_resistance` | f32 | Ω | 0,5–100 | 3,5 | 2 | |
+| `0x0025` | `power.brake_voltage_threshold` | f32 | V | 0–30 | 17,5 | 2 | tension à partir de laquelle R8 dissipe ; < overvoltage_trip |
+| `0x0026` | `power.brake_duty_max` | f32 | | 0–1 | 0,3 | 2 | rapport cyclique max de R8 (25 W à 16,8 V → ≤ 30 %, cf. TODO de la carte) |
+| `0x0030` | `pwm.frequency` | u32 | Hz | 10000–50000 | 20000 | 2 | les deux moteurs ; moteurs désarmés (fixe à 20 kHz en phase 1) |
 
 **Axes** : id = `0x1000` + 0x100 × axe + n (axe 0 : `0x10nn`, axe 1 : `0x11nn`)
 
-| n | Nom | Type | Unité | Bornes | Défaut | Effet |
-|---|---|---|---|---|---|---|
-| `0x00` | `current_limit` | f32 | A | 0–8 | 3,0 | **limite de courant** : la consigne Iq est écrêtée |
-| `0x01` | `current_trip` | f32 | A | 0–8 | 7,0 | courant mesuré au-delà → **défaut, axe désarmé** |
-| `0x02` | `torque_limit` | f32 | N·m | 0–20 | 0,5 | **limite de couple** : la consigne de couple est écrêtée |
-| `0x03` | `vel_limit` | f32 | tr/s | 0–300 | 10 | **limite de vitesse** : le couple est réduit au-delà |
-| `0x04` | `vel_trip` | f32 | tr/s | 0–300 | 15 | vitesse au-delà → **défaut, axe désarmé** |
-| `0x05` | `torque_constant` | f32 | N·m/A | 0–1 | 0 | Kt ≈ 8,27 / KV ; 0 = inconnue ; moteurs désarmés |
+| n | Nom | Type | Unité | Bornes | Défaut | Phase | Effet |
+|---|---|---|---|---|---|---|---|
+| | **Limites** `0x0n` | | | | | | |
+| `0x00` | `current_limit` | f32 | A | 0–8 | 3,0 | ✅ | **limite de courant** : la consigne Iq est écrêtée |
+| `0x01` | `current_trip` | f32 | A | 0–8 | 7,0 | ✅ | courant mesuré au-delà → **défaut, axe désarmé** |
+| `0x02` | `torque_limit` | f32 | N·m | 0–20 | 0,5 | ✅ | **limite de couple** : la consigne de couple est écrêtée |
+| `0x03` | `vel_limit` | f32 | tr/s | 0–300 | 10 | ✅ | **limite de vitesse** : le couple est réduit au-delà |
+| `0x04` | `vel_trip` | f32 | tr/s | 0–300 | 15 | ✅ | vitesse au-delà → **défaut, axe désarmé** |
+| `0x05` | `torque_constant` | f32 | N·m/A | 0–1 | 0 | ✅ | Kt ≈ 8,27 / KV ; 0 = inconnue ; moteurs désarmés |
+| `0x06` | `i2t_continuous_current` | f32 | A | 0–8 | 2,0 | 2 | courant moyen admissible en continu (modèle thermique I²t, faute de sonde de température) |
+| `0x07` | `i2t_time_constant` | f32 | s | 0–600 | 0 | 2 | constante de temps thermique ; 0 = I²t désactivé |
+| | **Moteur** `0x1n` | | | | | | |
+| `0x10` | `pole_pairs` | u32 | | 0–64 | 0 | **1** | paires de pôles ; 0 = inconnu (calibration refusée en boucle fermée) ; moteurs désarmés |
+| `0x11` | `phase_resistance` | f32 | Ω | 0–100 | calibré | **1** | mesurée à la calibration ; sert aux gains de courant |
+| `0x12` | `phase_inductance` | f32 | H | 0–0,1 | calibré | **1** | mesurée à la calibration ; sert aux gains de courant |
+| `0x13` | `calibration_current` | f32 | A | 0–8 | 1,0 | **1** | courant injecté pendant la calibration |
+| `0x14` | `calibration_voltage_max` | f32 | V | 0–12 | 2,0 | **1** | tension max pendant la calibration (protège un moteur gimbal à forte résistance) |
+| `0x15` | `direction` | i32 | | −1, +1 | +1 | 2 | sens positif de la roue (montage en miroir des deux moteurs) |
+| | **Codeur MT6835** `0x2n` | | | | | | |
+| `0x20` | `encoder_offset` | f32 | rad élec. | 0–2π | calibré | **1** | décalage zéro codeur ↔ rotor, indispensable au FOC ; moteurs désarmés |
+| `0x21` | `encoder_direction` | i32 | | −1, +1 | calibré | **1** | sens du codeur par rapport aux phases ; moteurs désarmés |
+| `0x22` | `encoder_bandwidth` | f32 | rad/s | 10–20000 | 1000 | 2 | filtre de l'estimation de vitesse (bruit ↔ retard) |
+| `0x23` | `encoder_max_errors` | u32 | trames | 1–100 | 3 | 2 | trames fausses (CRC) consécutives tolérées avant défaut (phase 1 : fixe à 3) |
+| | **Courant et étage de puissance** `0x3n` | | | | | | |
+| `0x30` | `current_bandwidth` | f32 | rad/s | 50–10000 | 1000 | **1** | bande passante de la boucle de courant → Kp = L·bw, Ki = R·bw |
+| `0x31` | `drv_csa_gain` | u32 | | 0–3 | 0 | **1** | gain des amplis de courant du DRV8316 : 0 = 0,15 V/A (±11 A), 1 = 0,3 (±5,5 A), 2 = 0,6, 3 = 1,2 V/A ; moteurs désarmés |
+| `0x32` | `drv_slew_rate` | u32 | | 0–3 | 1 | 2 | vitesse de commutation : 0 = 25, 1 = 50, 2 = 125, 3 = 200 V/µs ; moteurs désarmés |
+| `0x33` | `max_modulation` | f32 | | 0,5–1,0 | 0,95 | 2 | part de la tension batterie utilisable (marge pour la mesure de courant) |
+| | **Vitesse et position** `0x4n` | | | | | | |
+| `0x40` | `vel_gain` | f32 | N·m/(tr/s) | 0–100 | 0,05 | **1** | aussi écrit par SET_VEL_GAINS |
+| `0x41` | `vel_integrator_gain` | f32 | N·m/tr | 0–1000 | 0,1 | **1** | aussi écrit par SET_VEL_GAINS |
+| `0x42` | `vel_integrator_limit` | f32 | N·m | 0–20 | 0 | 2 | plafond de l'intégrateur (roue bloquée) ; 0 = `torque_limit` |
+| `0x43` | `pos_gain` | f32 | (tr/s)/tr | 0–1000 | 20 | 2 | aussi écrit par SET_POS_GAIN |
+| `0x44` | `vel_ramp_rate` | f32 | tr/s² | 0–1000 | 10 | 2 | mode d'entrée « rampe de vitesse » |
+| `0x45` | `torque_ramp_rate` | f32 | N·m/s | 0–100 | 1,0 | 2 | |
+| `0x46` | `startup_closed_loop` | bool | | | non | 2 | armer l'axe à la mise sous tension |
+| | **Comportement** `0x5n` | | | | | | |
+| `0x50` | `disarm_mode` | u32 | | 0–1 | 0 | 2 | au désarmement : 0 = roue libre, 1 = phases en court-circuit (freinage) |
+| `0x51` | `anticogging_enable` | bool | | | non | 2 | compensation du crantage ; la table va dans le stockage flash (section dédiée) |
 
 Règles :
 - **Un seuil de défaut reste strictement au-dessus de sa limite** (`current_trip > current_limit`,
@@ -137,7 +183,12 @@ Règles :
 - Courant Iq maximal effectif = min(`current_limit`, `torque_limit` / `torque_constant`) ;
   si `torque_constant` = 0, seule `current_limit` s'applique.
 - Les limites se changent à chaud (moteur armé) ; `torque_constant` et `can.base_node` non.
-- `SET_LIMITS` (§3) écrit `vel_limit` et `current_limit` de l'axe, avec les mêmes règles.
+- `SET_LIMITS` (§3) écrit `vel_limit` et `current_limit` de l'axe, avec les mêmes règles ;
+  `SET_VEL_GAINS` et `SET_POS_GAIN` écrivent `vel_gain`, `vel_integrator_gain`, `pos_gain`.
+- Autres règles à ajouter avec leurs paramètres : `vbus_undervoltage_trip < brake_voltage_threshold < vbus_overvoltage_trip`,
+  `i2t_continuous_current ≤ current_limit`, `calibration_current ≤ current_trip`.
+- Tant qu'un paramètre « calibré » de phase 1 est inconnu (`pole_pairs` = 0, offset non mesuré…),
+  le passage en boucle fermée est refusé.
 - Les défauts sont prudents, en attendant de connaître les moteurs (8 A = crête du DRV8316).
 
 ## 6. Valeurs

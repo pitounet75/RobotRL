@@ -122,6 +122,7 @@ Les cartes arrivent bientôt. D'ici là, tout ce qui ne dépend pas du matériel
 | Architecture des tâches, priorités, échanges sans verrou | revue de code ; test PC des tampons |
 | **Protocole CAN/USB** ✅ fait | tests PC (`tests/host`, `make CC="zig cc"`) ; compile pour Cortex-M7 |
 | **Table des paramètres** ✅ fait : limites de courant, couple, vitesse par axe (limite + seuil de défaut) | 7 tests PC (28 au total) |
+| Paramètres de **phase 1** (spec `docs/CAN_PROTOCOL.md` §5) : moteur, codeur, boucle de courant, gains de vitesse, tension batterie, courant de freinage | à ajouter à la table avec le FOC ; les paramètres de **phase 2** viennent une fois les moteurs mesurés |
 
 ## 5. Étapes
 
