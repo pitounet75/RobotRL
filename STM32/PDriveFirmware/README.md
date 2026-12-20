@@ -4,7 +4,7 @@ Firmware de la carte **STM32DRV8316** (« PDrive ») : un STM32H743 qui fait à 
 le **FOC des deux moteurs** et l'**équilibrage** du robot, sous FreeRTOS.
 Elle remplace l'ensemble actuel « STM32 + 2 × MKS XDrive Mini en CAN » de `RobotSTM32FirmWare`.
 
-> État : **dossier préparé, plan en cours de validation** — aucun code encore.
+> État : **dossier préparé, plan en cours de validation** — aucun code encore. Cartes pas encore reçues.
 > Voir [`PLAN.md`](PLAN.md) (architecture proposée, étapes, questions ouvertes).
 
 ## Contenu
