@@ -25,6 +25,14 @@ void test_pd_cyclic_wraparound_and_no_burst(void);
 void test_pd_link_roundtrip(void);
 void test_pd_link_detects_errors_and_resyncs(void);
 void test_pd_crc16_known_value(void);
+void test_params_table_complete(void);
+void test_params_write_limits(void);
+void test_params_trip_above_limit(void);
+void test_params_physical_bounds(void);
+void test_params_torque_constant_disarmed_only(void);
+void test_params_iq_limit(void);
+void test_params_cmd_timeout_and_period(void);
+
 
 int g_tests_run;
 int g_tests_failed;
@@ -52,5 +60,13 @@ int main(void)
     TEST_RUN(test_pd_link_roundtrip);
     TEST_RUN(test_pd_link_detects_errors_and_resyncs);
     TEST_RUN(test_pd_crc16_known_value);
+    TEST_RUN(test_params_table_complete);
+    TEST_RUN(test_params_write_limits);
+    TEST_RUN(test_params_trip_above_limit);
+    TEST_RUN(test_params_physical_bounds);
+    TEST_RUN(test_params_torque_constant_disarmed_only);
+    TEST_RUN(test_params_iq_limit);
+    TEST_RUN(test_params_cmd_timeout_and_period);
+
     return test_harness_summary();
 }

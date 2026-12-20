@@ -14,6 +14,7 @@ Elle remplace l'ensemble actuel « STM32 + 2 × MKS XDrive Mini en CAN » de `Ro
 | `PDriveFirmware.ioc` | projet CubeMX de départ = brochage de la carte (copie de `Board/STM32DRV8316/STM32DRV8316/pinout/STM32DRV8316.ioc`). Horloges, FreeRTOS, timers, ADC, DMA restent à régler (étape 0 du plan). |
 | `PLAN.md` | plan de développement et décisions |
 | `docs/CAN_PROTOCOL.md` | protocole de commande CAN / USB (inspiré d'ODrive CAN Simple) |
+| `App/config/` | table des paramètres (`pd_params`) : limites de courant, couple, vitesse par axe |
 | `App/protocol/` | implémentation portable du protocole (`pd_proto`) et du transport USB (`pd_link`) |
 | `tests/host/` | tests sur PC, sans carte : `make` (gcc) ou `make CC="zig cc"` |
 

@@ -220,6 +220,9 @@ typedef struct {
     pd_status_t (*storage)(void *ctx, uint8_t op);
     void        (*reboot)(void *ctx, uint8_t action);
     void        (*param_changed)(void *ctx, const pd_param_t *param);
+    /** Contrôle de cohérence avant écriture (après les bornes) : new_value pointe sur la valeur
+     *  du type du paramètre (uint32_t, int32_t, float ou bool). Renvoie PD_OK pour accepter. */
+    pd_status_t (*param_check)(void *ctx, const pd_param_t *param, const void *new_value);
 } pd_backend_t;
 
 typedef struct {

@@ -11,11 +11,13 @@ LDFLAGS ?= -lm
 APP     := ../../App
 HARNESS := ../../../tests/host
 
-INCLUDES := -I$(APP)/protocol -I$(HARNESS)
+INCLUDES := -I$(APP)/protocol -I$(APP)/config -I$(HARNESS)
 
 SRCS := \
 	test_main.c \
 	test_pd_proto.c \
+	test_pd_params.c \
+	$(APP)/config/pd_params.c \
 	$(APP)/protocol/pd_proto.c \
 	$(APP)/protocol/pd_link.c
 

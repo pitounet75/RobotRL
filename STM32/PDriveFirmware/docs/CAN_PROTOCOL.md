@@ -102,7 +102,43 @@ Codes `status` (communs à PARAM_REPLY et STORAGE_RESULT) :
 | 8 | échec |
 | 9 | non supporté |
 
-La table des paramètres (identifiants, bornes) sera fixée avec le firmware ; elle sera publiée ici.
+### Table (`App/config/pd_params.[ch]`)
+
+Tous les paramètres ci-dessous sont sauvegardables (STORAGE op 1).
+
+**Carte**
+
+| id | Nom | Type | Unité | Bornes | Défaut | Note |
+|---|---|---|---|---|---|---|
+| `0x0001` | `can.base_node` | u32 | | 0–61 | 16 (`0x10`) | effet immédiat ; moteurs désarmés |
+| `0x0002` | `can.cmd_timeout_ms` | u32 | ms | 0–10000 | 200 | watchdog des consignes, 0 = désactivé |
+| `0x0010` | `period.sys_heartbeat_ms` | u32 | ms | 0–60000 | 100 | 0 = désactivé (idem pour toutes les périodes) |
+| `0x0011` | `period.axis_heartbeat_ms` | u32 | ms | 0–60000 | 100 | |
+| `0x0012` | `period.encoder_ms` | u32 | ms | 0–60000 | 10 | |
+| `0x0013` | `period.iq_ms` | u32 | ms | 0–60000 | 0 | |
+| `0x0014` | `period.bus_ms` | u32 | ms | 0–60000 | 100 | |
+| `0x0015` | `period.wheel_vel_ms` | u32 | ms | 0–60000 | 0 | |
+
+**Axes** : id = `0x1000` + 0x100 × axe + n (axe 0 : `0x10nn`, axe 1 : `0x11nn`)
+
+| n | Nom | Type | Unité | Bornes | Défaut | Effet |
+|---|---|---|---|---|---|---|
+| `0x00` | `current_limit` | f32 | A | 0–8 | 3,0 | **limite de courant** : la consigne Iq est écrêtée |
+| `0x01` | `current_trip` | f32 | A | 0–8 | 7,0 | courant mesuré au-delà → **défaut, axe désarmé** |
+| `0x02` | `torque_limit` | f32 | N·m | 0–20 | 0,5 | **limite de couple** : la consigne de couple est écrêtée |
+| `0x03` | `vel_limit` | f32 | tr/s | 0–300 | 10 | **limite de vitesse** : le couple est réduit au-delà |
+| `0x04` | `vel_trip` | f32 | tr/s | 0–300 | 15 | vitesse au-delà → **défaut, axe désarmé** |
+| `0x05` | `torque_constant` | f32 | N·m/A | 0–1 | 0 | Kt ≈ 8,27 / KV ; 0 = inconnue ; moteurs désarmés |
+
+Règles :
+- **Un seuil de défaut reste strictement au-dessus de sa limite** (`current_trip > current_limit`,
+  `vel_trip > vel_limit`) ; une écriture qui casserait la règle est refusée (code 3).
+  Pour tout monter : écrire d'abord le seuil, puis la limite.
+- Courant Iq maximal effectif = min(`current_limit`, `torque_limit` / `torque_constant`) ;
+  si `torque_constant` = 0, seule `current_limit` s'applique.
+- Les limites se changent à chaud (moteur armé) ; `torque_constant` et `can.base_node` non.
+- `SET_LIMITS` (§3) écrit `vel_limit` et `current_limit` de l'axe, avec les mêmes règles.
+- Les défauts sont prudents, en attendant de connaître les moteurs (8 A = crête du DRV8316).
 
 ## 6. Valeurs
 

@@ -120,7 +120,8 @@ Les cartes arrivent bientôt. D'ici là, tout ce qui ne dépend pas du matériel
 | Inférence du réseau en C | sortie identique (à 1e-5 près) à PyTorch sur les mêmes entrées |
 | Port des modules d'équilibrage | tests existants de `STM32/tests` |
 | Architecture des tâches, priorités, échanges sans verrou | revue de code ; test PC des tampons |
-| **Protocole CAN/USB** ✅ fait | 21 tests PC (`tests/host`, `make CC="zig cc"`) ; compile pour Cortex-M7 |
+| **Protocole CAN/USB** ✅ fait | tests PC (`tests/host`, `make CC="zig cc"`) ; compile pour Cortex-M7 |
+| **Table des paramètres** ✅ fait : limites de courant, couple, vitesse par axe (limite + seuil de défaut) | 7 tests PC (28 au total) |
 
 ## 5. Étapes
 

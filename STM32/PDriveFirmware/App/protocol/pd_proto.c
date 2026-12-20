@@ -223,8 +223,14 @@ static pd_status_t param_read(const pd_param_t *prm, uint8_t value[4])
     }
 }
 
+static pd_status_t check(pd_proto_t *p, const pd_param_t *prm, const void *v)
+{
+    return (p->be && p->be->param_check) ? p->be->param_check(p->ctx, prm, v) : PD_OK;
+}
+
 static pd_status_t param_write(pd_proto_t *p, const pd_param_t *prm, uint8_t type, const uint8_t value[4])
 {
+    pd_status_t st;
     if (prm->flags & PD_PF_RO) {
         return PD_E_READ_ONLY;
     }
@@ -238,25 +244,30 @@ static pd_status_t param_write(pd_proto_t *p, const pd_param_t *prm, uint8_t typ
     case PD_T_U32: {
         const uint32_t v = pd_get_u32(value);
         if ((double)v < prm->min || (double)v > prm->max) return PD_E_RANGE;
+        if ((st = check(p, prm, &v)) != PD_OK) return st;
         *(uint32_t *)prm->ptr = v;
         break;
     }
     case PD_T_I32: {
         const int32_t v = (int32_t)pd_get_u32(value);
         if ((double)v < prm->min || (double)v > prm->max) return PD_E_RANGE;
+        if ((st = check(p, prm, &v)) != PD_OK) return st;
         *(int32_t *)prm->ptr = v;
         break;
     }
     case PD_T_F32: {
         const float v = pd_get_f32(value);
         if (!finite_f(v) || (double)v < prm->min || (double)v > prm->max) return PD_E_RANGE;
+        if ((st = check(p, prm, &v)) != PD_OK) return st;
         *(float *)prm->ptr = v;
         break;
     }
     case PD_T_BOOL: {
         const uint32_t v = pd_get_u32(value);
         if (v > 1u) return PD_E_RANGE;
-        *(bool *)prm->ptr = (v != 0u);
+        const bool bv = (v != 0u);
+        if ((st = check(p, prm, &bv)) != PD_OK) return st;
+        *(bool *)prm->ptr = bv;
         break;
     }
     default:
