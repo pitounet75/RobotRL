@@ -53,10 +53,12 @@ pour que l'ISR et les tâches ne se bloquent jamais mutuellement.
 
 | Sujet | Proposition | Pourquoi |
 |---|---|---|
-| Horloge | HSE (quartz Y1, fréquence **❓**) → PLL1, SYSCLK 480 MHz | le FOC de 2 moteurs à 20 kHz tient largement ; USB 48 MHz exact |
+| MCU | **STM32H743VI** (2 Mo flash) — décidé | |
+| Horloge | HSE **16 MHz** (décidé) → PLL1 : M=4 (4 MHz), N=240 (VCO 960 MHz), P=2 → **SYSCLK 480 MHz** (VOS0, révision V), Q=12 → 80 MHz FDCAN ; USB : HSI48 + CRS calé sur le SOF (ou PLL3 → 48 MHz) | le FOC de 2 moteurs à 20 kHz tient largement ; USB 48 MHz exact |
 | PWM | TIM1 et TIM8 en centre-aligné, 20 kHz, décalés d'une demi-période | répartir la charge des deux ISR, limiter le bruit croisé |
 | Mesure de courant | ADC1/2/3 en mode injecté simultané, déclenchés par TRGO de TIM1 puis TIM8 | 3 phases d'un moteur lues au même instant |
-| Codeurs | SPI3/SPI4 en DMA, lecture lancée à chaque période PWM | angle frais à chaque cycle sans occuper le CPU |
+| Codeurs | **MT6835** (décidé, 21 bits, SPI mode 3, CRC) sur SPI3/SPI4 en DMA, lecture « burst angle » lancée à chaque période PWM ; CRC vérifié, trame fausse → angle extrapolé, trop de fautes → défaut moteur | angle frais à chaque cycle sans occuper le CPU. Attention à la contention SPI vue sur l'ODrive (CS flottant) : CS tirés au repos |
+| Commandes extérieures | **CAN (FDCAN1) et USB (CDC série virtuelle)** — décidé ; même jeu de messages sur les deux | CAN pour le robot (Jetson), USB pour le PC (réglage, télémétrie, écriture du réseau) |
 | DRV8316 | config. au démarrage par SPI2 (gain CSA, slew rate, buck désactivé), relecture périodique des registres de défaut | — |
 | RTOS | FreeRTOS via CMSIS-RTOS v2 (comme `RobotSTM32FirmWare`) | même habitudes, même outillage |
 | Outils | STM32CubeIDE + CubeMX, code en C | comme les autres projets `STM32/` |
@@ -77,13 +79,15 @@ que les secteurs couverts par le binaire, donc cette zone **survit aux reprogram
 - Endurance : ~10 000 effacements par secteur (sans importance pour des sauvegardes manuelles).
 - 4 Ko ne suffisent pas pour le réseau : la politique d'IsaacPoc ([64, 64], 4 entrées, 2 sorties)
   fait ~4 600 poids ≈ **18 Ko en float32**, sans compter la normalisation des entrées.
+- Réseau décidé : **2 couches cachées de 64** → avec N entrées et 2 sorties, (N+1)·64 + 65·64 + 65·2 poids,
+  soit ~5 000 poids ≈ **20 Ko en float32** pour N = 10. Tient largement dans un secteur de 128 Ko.
 - La RAM de sauvegarde de 4 Ko (backup SRAM) ne convient pas : sans pile sur VBAT, elle s'efface à la mise hors tension.
 
 ### Proposition
 
 | | Adresse | Taille | Contenu |
 |---|---|---|---|
-| Firmware | `0x08000000` | banque 1 entière (512 Ko sur VG, 1 Mo sur VI) | code + constantes |
+| Firmware | `0x08000000` | banque 1 entière (1 Mo sur le VI) | code + constantes |
 | Stockage A | `0x08100000` (banque 2, secteur 0) | 128 Ko | bloc complet n |
 | Stockage B | `0x08120000` (banque 2, secteur 1) | 128 Ko | bloc complet n-1 |
 
@@ -147,18 +151,20 @@ Chaque étape se termine par un test sur la carte. On ne passe à la suivante qu
 ## 7. Questions ouvertes
 
 Direction générale :
-1. ❓ **Moteurs et codeurs** : quels moteurs sur cette carte (ceux du robot actuel, 2836 + réduction 16/3 ?
-   des gimbal type SF2804 ?) et quel codeur sur SPI3/SPI4 (MT6835 ?).
+1. Codeurs : **MT6835** (décidé). ❓ Moteurs : non bloquant pour le firmware (R, L, paires de pôles, décalage
+   mesurés à la calibration) mais à vérifier avant la mise sous puissance : courant demandé ≤ ~3 A continu / 8 A crête
+   du DRV8316, vitesse max avec le KV et une batterie 4S, valeurs de départ des gains de courant.
 2. ❓ **Reprise du code d'équilibrage** : porter les modules de `RobotSTM32FirmWare`
    (pilote IMU, fusion, `ff_cascade`, télémétrie) ou repartir d'une base minimale ? Plus tard, politique RL d'IsaacPoc ?
 3. **État de la carte** : pas encore reçue (arrivée prochaine) → on avance sur ce qui se teste sur PC (§4).
-   ❓ Quel MCU sera soudé (H743**VG** ou **VI**) ? Quel quartz pour Y1 ?
-4. ❓ **Interface de commande** : qui envoie les consignes (Jetson, ESP32), sur quel lien (UART4, UART5, CAN, USB) ?
+   MCU : **H743VI**, quartz Y1 : **16 MHz** (décidés).
+4. Interface de commande : **CAN et USB** (décidé). ❓ Protocole CAN : reprendre celui des ODrive (« CAN Simple »,
+   que le code Jetson/STM32 actuel connaît déjà) ou un protocole à nous ?
 
 Détails (à trancher au fil des étapes) :
 5. Fréquence PWM (20 kHz proposé, inaudible) et fréquence de la boucle de vitesse.
 6. Interface FOC → équilibrage : consigne de **couple** (comme aujourd'hui) ou de vitesse ?
 7. Télémétrie : garder le protocole binaire existant (`STM32/Telemetry`) ? Sur quel UART ?
-8. Paramètres persistants : **décidé** — flash interne, zone hors firmware (§3). ❓ Taille visée du réseau du vrai robot ?
+8. Paramètres persistants : **décidé** — flash interne, zone hors firmware (§3). Réseau : 64 × 64 (décidé).
 9. Mise à jour du firmware : SWD seul, ou aussi USB DFU ?
 10. Faut-il garder la possibilité de piloter des ODrive en CAN depuis cette carte ?
