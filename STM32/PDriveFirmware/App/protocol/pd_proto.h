@@ -23,7 +23,7 @@ extern "C" {
 
 /* ------------------------------------------------------------------ identifiants */
 
-#define PD_PROTO_VERSION    1u
+#define PD_PROTO_VERSION    2u /* 2 : commandes renumérotées par section */
 
 #define PD_NODE_BITS        6u
 #define PD_CMD_BITS         5u
@@ -31,6 +31,7 @@ extern "C" {
 #define PD_CMD_MASK         0x1Fu
 #define PD_NUM_AXES         2u
 #define PD_NODES_PER_BOARD  3u  /* base = système, base+1 = axe 0, base+2 = axe 1 */
+#define PD_BASE_NODE_MIN    1u /* 0 interdit : l'identifiant 0x000 est le NMT CANopen */
 #define PD_BASE_NODE_MAX    (PD_NODE_MAX - PD_NODES_PER_BOARD + 1u)
 #define PD_DEFAULT_BASE_NODE 0x10u
 
@@ -49,43 +50,54 @@ typedef struct {
     uint8_t  data[8];
 } pd_frame_t;
 
-/** Commandes des nœuds d'axe (numéros et formats repris de CAN Simple). */
+/* Numéros de commande : même organisation sur les trois nœuds, par urgence (petit identifiant = prioritaire)
+ *   0x00–0x07 sécurité et état · 0x08–0x0F consignes · 0x10–0x17 mesures · 0x18–0x1F réglages et maintenance */
+
+/** Commandes des nœuds d'axe (formats repris de CAN Simple). */
 typedef enum {
-    PD_AX_HEARTBEAT         = 0x01, /* tx : error u32, state u8, control_mode u8, flags u8, seq u8 */
-    PD_AX_ESTOP             = 0x02, /* rx : vide */
-    PD_AX_ERROR             = 0x03, /* tx : active_errors u32, disarm_reason u32 */
-    PD_AX_SET_STATE         = 0x07, /* rx : state u32 */
-    PD_AX_ENCODER_ESTIMATES = 0x09, /* tx : pos f32 [tr], vel f32 [tr/s] */
+    /* sécurité et état */
+    PD_AX_ESTOP             = 0x00, /* rx : vide */
+    PD_AX_CLEAR_ERRORS      = 0x01, /* rx : vide */
+    PD_AX_SET_STATE         = 0x02, /* rx : state u32 */
+    PD_AX_HEARTBEAT         = 0x03, /* tx : error u32, state u8, control_mode u8, flags u8, seq u8 */
+    PD_AX_ERROR             = 0x04, /* tx : active_errors u32, disarm_reason u32 */
+    /* consignes */
+    PD_AX_SET_INPUT_TORQUE  = 0x08, /* rx : torque f32 [N·m] */
+    PD_AX_SET_INPUT_VEL     = 0x09, /* rx : vel f32 [tr/s], torque_ff f32 [N·m] */
+    PD_AX_SET_INPUT_POS     = 0x0A, /* rx : pos f32 [tr], vel_ff i16 [1e-3 tr/s], torque_ff i16 [1e-3 N·m] */
     PD_AX_SET_CONTROLLER_MODE = 0x0B, /* rx : control_mode u32, input_mode u32 */
-    PD_AX_SET_INPUT_POS     = 0x0C, /* rx : pos f32 [tr], vel_ff i16 [1e-3 tr/s], torque_ff i16 [1e-3 N·m] */
-    PD_AX_SET_INPUT_VEL     = 0x0D, /* rx : vel f32 [tr/s], torque_ff f32 [N·m] */
-    PD_AX_SET_INPUT_TORQUE  = 0x0E, /* rx : torque f32 [N·m] */
-    PD_AX_SET_LIMITS        = 0x0F, /* rx : vel_limit f32 [tr/s], current_limit f32 [A] */
-    PD_AX_IQ                = 0x14, /* tx : iq_setpoint f32 [A], iq_measured f32 [A] */
-    PD_AX_CLEAR_ERRORS      = 0x18, /* rx : vide */
+    /* mesures */
+    PD_AX_ENCODER_ESTIMATES = 0x10, /* tx : pos f32 [tr], vel f32 [tr/s] */
+    PD_AX_IQ                = 0x11, /* tx : iq_setpoint f32 [A], iq_measured f32 [A] */
+    /* réglages */
+    PD_AX_SET_LIMITS        = 0x18, /* rx : vel_limit f32 [tr/s], current_limit f32 [A] */
+    PD_AX_SET_VEL_GAINS     = 0x19, /* rx : vel_gain f32, vel_integrator_gain f32 */
     PD_AX_SET_POS_GAIN      = 0x1A, /* rx : pos_gain f32 */
-    PD_AX_SET_VEL_GAINS     = 0x1B, /* rx : vel_gain f32, vel_integrator_gain f32 */
 } pd_axis_cmd_t;
 
 /** Commandes du nœud système (propres à PDrive). */
 typedef enum {
-    PD_SYS_HEARTBEAT    = 0x01, /* tx : board_error u32, board_state u8, axis0_state u8, axis1_state u8, seq u8 */
-    PD_SYS_ESTOP        = 0x02, /* rx : vide — arrêt des deux axes */
-    PD_SYS_ERROR        = 0x03, /* tx : board_errors u32, last_disarm_reason u32 */
-    PD_SYS_PARAM_ACCESS = 0x04, /* rx : opcode u8, param_id u16, type u8, value[4] */
-    PD_SYS_PARAM_REPLY  = 0x05, /* tx : status u8, param_id u16, type u8, value[4] */
-    PD_SYS_VERSION      = 0x06, /* tx : proto u8, hw u8, fw_major u8, fw_minor u8, fw_patch u8, git_hash 24 bits */
+    /* sécurité et état */
+    PD_SYS_ESTOP        = 0x00, /* rx : vide — arrêt des deux axes */
+    PD_SYS_CLEAR_ERRORS = 0x01, /* rx : vide — tous les axes */
+    PD_SYS_HEARTBEAT    = 0x03, /* tx : board_error u32, board_state u8, axis0_state u8, axis1_state u8, seq u8 */
+    PD_SYS_ERROR        = 0x04, /* tx : board_errors u32, last_disarm_reason u32 */
+    PD_SYS_VERSION      = 0x05, /* tx : proto u8, hw u8, fw_major u8, fw_minor u8, fw_patch u8, git_hash 24 bits */
+    /* consignes */
     PD_SYS_SET_TORQUE_BOTH = 0x08, /* rx : torque0 f32, torque1 f32 [N·m] */
     PD_SYS_SET_VEL_BOTH = 0x09, /* rx : vel0 f32, vel1 f32 [tr/s] */
-    PD_SYS_WHEEL_VEL    = 0x0A, /* tx : vel0 f32, vel1 f32 [tr/s] */
-    PD_SYS_WHEEL_POS    = 0x0B, /* tx : pos0 f32, pos1 f32 [tr] */
+    /* mesures */
     PD_SYS_BUS          = 0x10, /* tx : vbus f32 [V], ibus f32 [A] */
-    /* 0x11–0x17 : réservés (IMU, équilibrage) */
-    PD_SYS_CLEAR_ERRORS = 0x18, /* rx : vide — tous les axes */
-    PD_SYS_STORAGE      = 0x19, /* rx : op u8, 3 octets nuls, key u32 */
-    PD_SYS_STORAGE_RESULT = 0x1A, /* tx : op u8, status u8 */
-    PD_SYS_REBOOT       = 0x1D, /* rx : action u8, 3 octets nuls, key u32 */
-    /* 0x1E–0x1F : réservés (transfert de blocs : poids du réseau) */
+    PD_SYS_WHEEL_VEL    = 0x11, /* tx : vel0 f32, vel1 f32 [tr/s] */
+    PD_SYS_WHEEL_POS    = 0x12, /* tx : pos0 f32, pos1 f32 [tr] */
+    /* 0x13–0x17 : réservés (IMU, équilibrage) */
+    /* réglages et maintenance */
+    PD_SYS_PARAM_ACCESS = 0x18, /* rx : opcode u8, param_id u16, type u8, value[4] */
+    PD_SYS_PARAM_REPLY  = 0x19, /* tx : status u8, param_id u16, type u8, value[4] */
+    PD_SYS_STORAGE      = 0x1A, /* rx : op u8, 3 octets nuls, key u32 */
+    PD_SYS_STORAGE_RESULT = 0x1B, /* tx : op u8, status u8 */
+    PD_SYS_REBOOT       = 0x1C, /* rx : action u8, 3 octets nuls, key u32 */
+    /* 0x1D–0x1F : réservés (transfert de blocs : poids du réseau) */
 } pd_sys_cmd_t;
 
 /** États d'axe (valeurs d'ODrive). */

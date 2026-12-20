@@ -489,3 +489,45 @@ void test_pd_crc16_known_value(void)
     const uint8_t s[] = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
     TEST_ASSERT(pd_crc16(s, sizeof(s)) == 0x29B1u);
 }
+
+/* ------------------------------------------------------------------ numérotation (spec §3–§5) */
+
+void test_pd_command_numbers_match_spec(void)
+{
+    /* Figé : changer un numéro casse la compatibilité avec les autres équipements du bus. */
+    TEST_ASSERT(PD_AX_ESTOP == 0x00 && PD_AX_CLEAR_ERRORS == 0x01 && PD_AX_SET_STATE == 0x02);
+    TEST_ASSERT(PD_AX_HEARTBEAT == 0x03 && PD_AX_ERROR == 0x04);
+    TEST_ASSERT(PD_AX_SET_INPUT_TORQUE == 0x08 && PD_AX_SET_INPUT_VEL == 0x09);
+    TEST_ASSERT(PD_AX_SET_INPUT_POS == 0x0A && PD_AX_SET_CONTROLLER_MODE == 0x0B);
+    TEST_ASSERT(PD_AX_ENCODER_ESTIMATES == 0x10 && PD_AX_IQ == 0x11);
+    TEST_ASSERT(PD_AX_SET_LIMITS == 0x18 && PD_AX_SET_VEL_GAINS == 0x19 && PD_AX_SET_POS_GAIN == 0x1A);
+    TEST_ASSERT(PD_SYS_ESTOP == 0x00 && PD_SYS_CLEAR_ERRORS == 0x01 && PD_SYS_HEARTBEAT == 0x03);
+    TEST_ASSERT(PD_SYS_ERROR == 0x04 && PD_SYS_VERSION == 0x05);
+    TEST_ASSERT(PD_SYS_SET_TORQUE_BOTH == 0x08 && PD_SYS_SET_VEL_BOTH == 0x09);
+    TEST_ASSERT(PD_SYS_BUS == 0x10 && PD_SYS_WHEEL_VEL == 0x11 && PD_SYS_WHEEL_POS == 0x12);
+    TEST_ASSERT(PD_SYS_PARAM_ACCESS == 0x18 && PD_SYS_PARAM_REPLY == 0x19 && PD_SYS_STORAGE == 0x1A);
+    TEST_ASSERT(PD_SYS_STORAGE_RESULT == 0x1B && PD_SYS_REBOOT == 0x1C);
+    TEST_ASSERT(PD_PROTO_VERSION == 2);
+}
+
+void test_pd_estop_has_top_priority(void)
+{
+    /* Plus petit identifiant = gagne l'arbitrage CAN : l'ESTOP système passe avant toute autre trame de la carte. */
+    const uint16_t estop = PD_CAN_ID(BASE, PD_SYS_ESTOP);
+    for (uint8_t node = BASE; node < BASE + PD_NODES_PER_BOARD; node++)
+        for (uint8_t cmd = 0; cmd <= PD_CMD_MASK; cmd++)
+            if (!(node == BASE && cmd == PD_SYS_ESTOP)) TEST_ASSERT(estop < PD_CAN_ID(node, cmd));
+    /* et les consignes passent avant les mesures et les réglages */
+    TEST_ASSERT(PD_CAN_ID(BASE + 1, PD_AX_SET_INPUT_TORQUE) < PD_CAN_ID(BASE + 1, PD_AX_ENCODER_ESTIMATES));
+    TEST_ASSERT(PD_CAN_ID(BASE, PD_SYS_SET_TORQUE_BOTH) < PD_CAN_ID(BASE, PD_SYS_PARAM_ACCESS));
+}
+
+void test_pd_base_node_zero_refused(void)
+{
+    pd_proto_config_t cfg;
+    pd_proto_default_config(&cfg);
+    cfg.base_node = 0;
+    pd_proto_t q;
+    pd_proto_init(&q, &cfg, &BE, &F);
+    TEST_ASSERT(q.cfg.base_node == PD_DEFAULT_BASE_NODE); /* jamais d'identifiant 0x000 */
+}

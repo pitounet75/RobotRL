@@ -1,7 +1,8 @@
-# Protocole PDrive (CAN et USB) — version 1
+# Protocole PDrive (CAN et USB) — version 2
 
 Protocole de commande de la carte PDrive, **inspiré d'ODrive « CAN Simple »** : même découpage des
-identifiants, mêmes numéros et formats pour les commandes d'axe. Le code de référence est
+identifiants, mêmes formats pour les commandes d'axe ; numéros rangés par section (§3).
+Version 2 : commandes renumérotées par section et par urgence (la version 1 reprenait les numéros de CAN Simple). Le code de référence est
 `App/protocol/pd_proto.[ch]` (trames) et `App/protocol/pd_link.[ch]` (transport USB), testé par
 `tests/host/test_pd_proto.c`.
 
@@ -19,7 +20,8 @@ identifiants, mêmes numéros et formats pour les commandes d'axe. Le code de r�
 id (11 bits) = node_id (6 bits) << 5 | cmd (5 bits)        (comme CAN Simple)
 ```
 
-Une carte occupe **3 nœuds consécutifs** à partir de sa base `B` (défaut `0x10`, paramètre persistant) :
+Une carte occupe **3 nœuds consécutifs** à partir de sa base `B` (1 à 61, défaut `0x10`, paramètre persistant ;
+0 est interdit pour qu'aucune trame ne prenne l'identifiant `0x000`, réservé au NMT CANopen) :
 
 | Nœud | Rôle |
 |---|---|
@@ -27,58 +29,90 @@ Une carte occupe **3 nœuds consécutifs** à partir de sa base `B` (défaut `0x
 | `B+1` | **axe 0** (moteur 1, TIM1, codeur SPI3) |
 | `B+2` | **axe 1** (moteur 2, TIM8, codeur SPI4) |
 
-Exemple, base `0x10` : consigne de couple de l'axe 1 = `(0x12 << 5) | 0x0E` = `0x24E`.
+Exemple, base `0x10` : consigne de couple de l'axe 1 = `(0x12 << 5) | 0x08` = `0x248`.
 
 **Demander une valeur** : envoyer l'identifiant du message voulu avec **0 octet de données**.
 La carte répond par ce message. (CAN Simple utilisait des trames RTR, abandonnées depuis par ODrive.)
 
-## 3. Commandes d'axe (nœuds `B+1`, `B+2`)
+## 3. Organisation des commandes
 
-Numéros et formats identiques à CAN Simple.
+Sur un bus CAN, **l'identifiant le plus petit gagne l'arbitrage** : à numéro de nœud égal, une commande
+de numéro plus faible passe avant. Les numéros sont donc rangés par **sections, de la plus urgente à la moins urgente**,
+avec la même organisation sur les trois nœuds :
+
+| Plage | Section | Contenu |
+|---|---|---|
+| `0x00`–`0x07` | **Sécurité et état** | arrêt d'urgence, effacement des défauts, état, heartbeat, erreurs |
+| `0x08`–`0x0F` | **Consignes** | couple, vitesse, position, mode de commande |
+| `0x10`–`0x17` | **Mesures** | codeur, courant, tension batterie, vitesses des roues |
+| `0x18`–`0x1F` | **Réglages et maintenance** | limites, gains, paramètres, sauvegarde, redémarrage |
+
+Entre nœuds, le numéro de nœud prime : le nœud système (`B`) passe avant les axes, donc son ESTOP
+et ses consignes des deux roues sont les trames les plus prioritaires de la carte.
+Les numéros libres de chaque plage sont réservés pour des ajouts de la même section.
+
+## 4. Commandes d'axe (nœuds `B+1`, `B+2`)
+
+Formats repris de CAN Simple ; numéros propres à PDrive (§3).
 
 | cmd | Nom | Sens | Contenu |
 |---|---|---|---|
-| `0x01` | HEARTBEAT | carte → / demande | `error u32` · `state u8` · `control_mode u8` · `flags u8` · `seq u8` |
-| `0x02` | ESTOP | → carte | vide : arrêt immédiat de l'axe |
-| `0x03` | ERROR | carte → / demande | `active_errors u32` · `disarm_reason u32` |
-| `0x07` | SET_STATE | → carte | `state u32` (§6) |
-| `0x09` | ENCODER_ESTIMATES | carte → / demande | `pos f32` · `vel f32` |
-| `0x0B` | SET_CONTROLLER_MODE | → carte | `control_mode u32` · `input_mode u32` (§6) |
-| `0x0C` | SET_INPUT_POS | → carte | `pos f32` · `vel_ff i16` (×0,001 tr/s) · `torque_ff i16` (×0,001 N·m) |
-| `0x0D` | SET_INPUT_VEL | → carte | `vel f32` · `torque_ff f32` |
-| `0x0E` | SET_INPUT_TORQUE | → carte | `torque f32` |
-| `0x0F` | SET_LIMITS | → carte | `vel_limit f32` · `current_limit f32` |
-| `0x14` | IQ | carte → / demande | `iq_setpoint f32` · `iq_measured f32` |
-| `0x18` | CLEAR_ERRORS | → carte | vide |
+| | **Sécurité et état** | | |
+| `0x00` | ESTOP | → carte | vide : arrêt immédiat de l'axe |
+| `0x01` | CLEAR_ERRORS | → carte | vide |
+| `0x02` | SET_STATE | → carte | `state u32` (§7) |
+| `0x03` | HEARTBEAT | carte → / demande | `error u32` · `state u8` · `control_mode u8` · `flags u8` · `seq u8` |
+| `0x04` | ERROR | carte → / demande | `active_errors u32` · `disarm_reason u32` |
+| `0x05`–`0x07` | — | | réservés |
+| | **Consignes** | | |
+| `0x08` | SET_INPUT_TORQUE | → carte | `torque f32` |
+| `0x09` | SET_INPUT_VEL | → carte | `vel f32` · `torque_ff f32` |
+| `0x0A` | SET_INPUT_POS | → carte | `pos f32` · `vel_ff i16` (×0,001 tr/s) · `torque_ff i16` (×0,001 N·m) |
+| `0x0B` | SET_CONTROLLER_MODE | → carte | `control_mode u32` · `input_mode u32` (§7) |
+| `0x0C`–`0x0F` | — | | réservés |
+| | **Mesures** | | |
+| `0x10` | ENCODER_ESTIMATES | carte → / demande | `pos f32` · `vel f32` |
+| `0x11` | IQ | carte → / demande | `iq_setpoint f32` · `iq_measured f32` |
+| `0x12`–`0x17` | — | | réservés |
+| | **Réglages** | | |
+| `0x18` | SET_LIMITS | → carte | `vel_limit f32` · `current_limit f32` |
+| `0x19` | SET_VEL_GAINS | → carte | `vel_gain f32` · `vel_integrator_gain f32` |
 | `0x1A` | SET_POS_GAIN | → carte | `pos_gain f32` |
-| `0x1B` | SET_VEL_GAINS | → carte | `vel_gain f32` · `vel_integrator_gain f32` |
+| `0x1B`–`0x1F` | — | | réservés |
 
-## 4. Commandes système (nœud `B`)
+## 5. Commandes système (nœud `B`)
 
 | cmd | Nom | Sens | Contenu |
 |---|---|---|---|
-| `0x01` | HEARTBEAT | carte → / demande | `board_error u32` · `board_state u8` · `axis0_state u8` · `axis1_state u8` · `seq u8` |
-| `0x02` | ESTOP | → carte | vide : arrêt des deux axes |
-| `0x03` | ERROR | carte → / demande | `board_errors u32` · `last_disarm_reason u32` |
-| `0x04` | PARAM_ACCESS | → carte | `opcode u8` · `param_id u16` · `type u8` · `value[4]` (§5) |
-| `0x05` | PARAM_REPLY | carte → | `status u8` · `param_id u16` · `type u8` · `value[4]` |
-| `0x06` | VERSION | carte → / demande | `proto u8` · `hw u8` · `fw_major u8` · `fw_minor u8` · `fw_patch u8` · `git_hash` (24 bits) |
+| | **Sécurité et état** | | |
+| `0x00` | ESTOP | → carte | vide : arrêt des deux axes |
+| `0x01` | CLEAR_ERRORS | → carte | vide : tous les axes |
+| `0x02` | — | | réservé |
+| `0x03` | HEARTBEAT | carte → / demande | `board_error u32` · `board_state u8` · `axis0_state u8` · `axis1_state u8` · `seq u8` |
+| `0x04` | ERROR | carte → / demande | `board_errors u32` · `last_disarm_reason u32` |
+| `0x05` | VERSION | carte → / demande | `proto u8` · `hw u8` · `fw_major u8` · `fw_minor u8` · `fw_patch u8` · `git_hash` (24 bits) |
+| `0x06`–`0x07` | — | | réservés |
+| | **Consignes** | | |
 | `0x08` | SET_TORQUE_BOTH | → carte | `torque0 f32` · `torque1 f32` — les deux roues dans la même trame |
 | `0x09` | SET_VEL_BOTH | → carte | `vel0 f32` · `vel1 f32` |
-| `0x0A` | WHEEL_VEL | carte → / demande | `vel0 f32` · `vel1 f32` |
-| `0x0B` | WHEEL_POS | carte → / demande | `pos0 f32` · `pos1 f32` |
+| `0x0A`–`0x0F` | — | | réservés |
+| | **Mesures** | | |
 | `0x10` | BUS | carte → / demande | `vbus f32` · `ibus f32` |
-| `0x11`–`0x17` | — | | réservés : IMU, équilibrage |
-| `0x18` | CLEAR_ERRORS | → carte | vide : tous les axes |
-| `0x19` | STORAGE | → carte | `op u8` (1 = sauvegarder, 2 = revenir aux défauts) · 3 octets nuls · `key u32` |
-| `0x1A` | STORAGE_RESULT | carte → | `op u8` · `status u8` |
-| `0x1D` | REBOOT | → carte | `action u8` (0 = normal, 1 = bootloader USB DFU) · 3 octets nuls · `key u32` |
-| `0x1E`–`0x1F` | — | | réservés : transfert de blocs (poids du réseau) |
+| `0x11` | WHEEL_VEL | carte → / demande | `vel0 f32` · `vel1 f32` |
+| `0x12` | WHEEL_POS | carte → / demande | `pos0 f32` · `pos1 f32` |
+| `0x13`–`0x17` | — | | réservés : IMU, équilibrage |
+| | **Réglages et maintenance** | | |
+| `0x18` | PARAM_ACCESS | → carte | `opcode u8` · `param_id u16` · `type u8` · `value[4]` (§6) |
+| `0x19` | PARAM_REPLY | carte → | `status u8` · `param_id u16` · `type u8` · `value[4]` |
+| `0x1A` | STORAGE | → carte | `op u8` (1 = sauvegarder, 2 = revenir aux défauts) · 3 octets nuls · `key u32` |
+| `0x1B` | STORAGE_RESULT | carte → | `op u8` · `status u8` |
+| `0x1C` | REBOOT | → carte | `action u8` (0 = normal, 1 = bootloader USB DFU) · 3 octets nuls · `key u32` |
+| `0x1D`–`0x1F` | — | | réservés : transfert de blocs (poids du réseau) |
 
 `key` = `0x56524450` (octets `'P' 'D' 'R' 'V'`) : évite qu'une trame erronée efface ou redémarre la carte.
 STORAGE et REBOOT sont **refusés si un axe est en boucle fermée**.
 
-## 5. Paramètres
+## 6. Paramètres
 
 Accès générique à la configuration (gains, limites, périodes, base CAN…), à la manière des messages SDO d'ODrive.
 
@@ -117,7 +151,7 @@ Tous les paramètres sont sauvegardables (STORAGE op 1). Colonne **Phase** :
 
 | id | Nom | Type | Unité | Bornes | Défaut | Phase | Note |
 |---|---|---|---|---|---|---|---|
-| `0x0001` | `can.base_node` | u32 | | 0–61 | 16 (`0x10`) | ✅ | effet immédiat ; moteurs désarmés |
+| `0x0001` | `can.base_node` | u32 | | 1–61 | 16 (`0x10`) | ✅ | effet immédiat ; moteurs désarmés |
 | `0x0002` | `can.cmd_timeout_ms` | u32 | ms | 0–10000 | 200 | ✅ | watchdog des consignes, 0 = désactivé |
 | `0x0010` | `period.sys_heartbeat_ms` | u32 | ms | 0–60000 | 100 | ✅ | 0 = désactivé (idem pour toutes les périodes) |
 | `0x0011` | `period.axis_heartbeat_ms` | u32 | ms | 0–60000 | 100 | ✅ | |
@@ -183,7 +217,7 @@ Règles :
 - Courant Iq maximal effectif = min(`current_limit`, `torque_limit` / `torque_constant`) ;
   si `torque_constant` = 0, seule `current_limit` s'applique.
 - Les limites se changent à chaud (moteur armé) ; `torque_constant` et `can.base_node` non.
-- `SET_LIMITS` (§3) écrit `vel_limit` et `current_limit` de l'axe, avec les mêmes règles ;
+- `SET_LIMITS` (§4) écrit `vel_limit` et `current_limit` de l'axe, avec les mêmes règles ;
   `SET_VEL_GAINS` et `SET_POS_GAIN` écrivent `vel_gain`, `vel_integrator_gain`, `pos_gain`.
 - Autres règles à ajouter avec leurs paramètres : `vbus_undervoltage_trip < brake_voltage_threshold < vbus_overvoltage_trip`,
   `i2t_continuous_current ≤ current_limit`, `calibration_current ≤ current_trip`.
@@ -191,7 +225,7 @@ Règles :
   le passage en boucle fermée est refusé.
 - Les défauts sont prudents, en attendant de connaître les moteurs (8 A = crête du DRV8316).
 
-## 6. Valeurs
+## 7. Valeurs
 
 États d'axe (valeurs d'ODrive) : 1 = repos, 3 = calibration complète, 4 = calibration moteur,
 7 = calibration du décalage codeur, 8 = boucle fermée.
@@ -199,7 +233,7 @@ Règles :
 `control_mode` : 0 = tension, 1 = couple, 2 = vitesse, 3 = position.
 `input_mode` : 0 = inactif, 1 = direct, 2 = rampe de vitesse.
 
-## 7. Messages cycliques
+## 8. Messages cycliques
 
 Émis par la carte sans demande, période réglable par paramètre (0 = désactivé).
 
@@ -214,7 +248,7 @@ Règles :
 
 Avec les défauts : ~250 trames/s, moins de 4 % d'un bus à 1 Mbit/s.
 
-## 8. Sécurité
+## 9. Sécurité
 
 - **Watchdog des consignes** : un axe en boucle fermée qui ne reçoit plus de consigne
   (SET_INPUT_*, SET_*_BOTH ou passage en boucle fermée) pendant `cmd_timeout_ms` (défaut **200 ms**) est désarmé
@@ -224,7 +258,7 @@ Avec les défauts : ~250 trames/s, moins de 4 % d'un bus à 1 Mbit/s.
 - Les commandes ne sont pas acquittées (comme CAN Simple), sauf PARAM_ACCESS et STORAGE.
   Pour vérifier l'effet : HEARTBEAT ou une demande.
 
-## 9. Transport USB (CDC, port série virtuel)
+## 10. Transport USB (CDC, port série virtuel)
 
 Exactement les mêmes trames, encapsulées :
 
@@ -236,11 +270,12 @@ flux   = COBS(paquet) · 0x00
 Le `0x00` final délimite chaque paquet : après des octets perdus ou parasites, le récepteur se
 resynchronise au délimiteur suivant. Un paquet fait au plus 16 octets sur le fil.
 
-## 10. Différences avec CAN Simple
+## 11. Différences avec CAN Simple
 
 | | CAN Simple (ODrive) | PDrive |
 |---|---|---|
 | Nœuds | 1 par axe | 3 par carte (système + 2 axes) |
+| Numéros de commande | historiques | rangés par section et par urgence (§3) ; formats des commandes d'axe identiques |
 | Demande d'une valeur | trame RTR | trame de données vide |
 | Deux roues à la fois | non | SET_TORQUE_BOTH, SET_VEL_BOTH |
 | Configuration | SDO par point de terminaison | PARAM_ACCESS par identifiant de paramètre |

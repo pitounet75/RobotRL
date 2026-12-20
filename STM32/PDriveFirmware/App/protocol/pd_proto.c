@@ -96,7 +96,7 @@ void pd_proto_init(pd_proto_t *p, const pd_proto_config_t *cfg, const pd_backend
     } else {
         pd_proto_default_config(&p->cfg);
     }
-    if (p->cfg.base_node > PD_BASE_NODE_MAX) {
+    if (p->cfg.base_node < PD_BASE_NODE_MIN || p->cfg.base_node > PD_BASE_NODE_MAX) {
         p->cfg.base_node = PD_DEFAULT_BASE_NODE;
     }
     p->be = be;

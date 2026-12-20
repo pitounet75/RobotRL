@@ -1,6 +1,6 @@
 /**
  * @file pd_params.h
- * @brief Table des paramètres de la carte PDrive (accessibles par PARAM_ACCESS, voir docs/CAN_PROTOCOL.md §5).
+ * @brief Table des paramètres de la carte PDrive (accessibles par PARAM_ACCESS, voir docs/CAN_PROTOCOL.md §6).
  *
  * Identifiants :
  *   0x00xx       carte (adresse CAN, watchdog, périodes des messages cycliques)

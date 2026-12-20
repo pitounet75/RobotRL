@@ -25,6 +25,10 @@ void test_pd_cyclic_wraparound_and_no_burst(void);
 void test_pd_link_roundtrip(void);
 void test_pd_link_detects_errors_and_resyncs(void);
 void test_pd_crc16_known_value(void);
+void test_pd_command_numbers_match_spec(void);
+void test_pd_estop_has_top_priority(void);
+void test_pd_base_node_zero_refused(void);
+
 void test_params_table_complete(void);
 void test_params_write_limits(void);
 void test_params_trip_above_limit(void);
@@ -60,6 +64,10 @@ int main(void)
     TEST_RUN(test_pd_link_roundtrip);
     TEST_RUN(test_pd_link_detects_errors_and_resyncs);
     TEST_RUN(test_pd_crc16_known_value);
+    TEST_RUN(test_pd_command_numbers_match_spec);
+    TEST_RUN(test_pd_estop_has_top_priority);
+    TEST_RUN(test_pd_base_node_zero_refused);
+
     TEST_RUN(test_params_table_complete);
     TEST_RUN(test_params_write_limits);
     TEST_RUN(test_params_trip_above_limit);

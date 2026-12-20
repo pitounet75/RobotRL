@@ -38,7 +38,7 @@ void pd_params_init(pd_params_t *ps, pd_proto_t *proto)
     size_t n = 0;
 
     ps->table[n++] = entry(PD_PID_BASE_NODE, PD_T_U32, P | PD_PF_DISARMED_ONLY,
-                           &proto->cfg.base_node, 0, PD_BASE_NODE_MAX, "can.base_node");
+                           &proto->cfg.base_node, PD_BASE_NODE_MIN, PD_BASE_NODE_MAX, "can.base_node");
     ps->table[n++] = entry(PD_PID_CMD_TIMEOUT_MS, PD_T_U32, P,
                            &proto->cfg.cmd_timeout_ms, 0, 10000, "can.cmd_timeout_ms");
     for (unsigned c = 0; c < PD_CYC_COUNT; c++) {
