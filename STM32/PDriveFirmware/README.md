@@ -4,7 +4,7 @@ Firmware de la carte **STM32DRV8316** (« PDrive ») : un STM32H743 qui fait à 
 le **FOC des deux moteurs** et l'**équilibrage** du robot, sous FreeRTOS.
 Elle remplace l'ensemble actuel « STM32 + 2 × MKS XDrive Mini en CAN » de `RobotSTM32FirmWare`.
 
-> État : **dossier préparé, plan en cours de validation** — aucun code encore. Cartes pas encore reçues.
+> État : plan en cours, **protocole CAN/USB implémenté et testé sur PC**. Cartes pas encore reçues.
 > Voir [`PLAN.md`](PLAN.md) (architecture proposée, étapes, questions ouvertes).
 
 ## Contenu
@@ -13,6 +13,9 @@ Elle remplace l'ensemble actuel « STM32 + 2 × MKS XDrive Mini en CAN » de `Ro
 |---|---|
 | `PDriveFirmware.ioc` | projet CubeMX de départ = brochage de la carte (copie de `Board/STM32DRV8316/STM32DRV8316/pinout/STM32DRV8316.ioc`). Horloges, FreeRTOS, timers, ADC, DMA restent à régler (étape 0 du plan). |
 | `PLAN.md` | plan de développement et décisions |
+| `docs/CAN_PROTOCOL.md` | protocole de commande CAN / USB (inspiré d'ODrive CAN Simple) |
+| `App/protocol/` | implémentation portable du protocole (`pd_proto`) et du transport USB (`pd_link`) |
+| `tests/host/` | tests sur PC, sans carte : `make` (gcc) ou `make CC="zig cc"` |
 
 ## Matériel (d'après le schéma)
 

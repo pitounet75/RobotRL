@@ -1,0 +1,4 @@
+run_host_tests*
+*.o
+*.pdb
+*.ilk

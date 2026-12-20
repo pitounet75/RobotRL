@@ -58,7 +58,7 @@ pour que l'ISR et les tâches ne se bloquent jamais mutuellement.
 | PWM | TIM1 et TIM8 en centre-aligné, 20 kHz, décalés d'une demi-période | répartir la charge des deux ISR, limiter le bruit croisé |
 | Mesure de courant | ADC1/2/3 en mode injecté simultané, déclenchés par TRGO de TIM1 puis TIM8 | 3 phases d'un moteur lues au même instant |
 | Codeurs | **MT6835** (décidé, 21 bits, SPI mode 3, CRC) sur SPI3/SPI4 en DMA, lecture « burst angle » lancée à chaque période PWM ; CRC vérifié, trame fausse → angle extrapolé, trop de fautes → défaut moteur | angle frais à chaque cycle sans occuper le CPU. Attention à la contention SPI vue sur l'ODrive (CS flottant) : CS tirés au repos |
-| Commandes extérieures | **CAN (FDCAN1) et USB (CDC série virtuelle)** — décidé ; même jeu de messages sur les deux | CAN pour le robot (Jetson), USB pour le PC (réglage, télémétrie, écriture du réseau) |
+| Commandes extérieures | **CAN (FDCAN1) et USB (CDC série virtuelle)** — décidé ; même jeu de messages sur les deux. Protocole maison inspiré de CAN Simple : [`docs/CAN_PROTOCOL.md`](docs/CAN_PROTOCOL.md), **implémenté et testé sur PC** (`App/protocol/`) | CAN pour le robot (Jetson), USB pour le PC (réglage, télémétrie, écriture du réseau) |
 | DRV8316 | config. au démarrage par SPI2 (gain CSA, slew rate, buck désactivé), relecture périodique des registres de défaut | — |
 | RTOS | FreeRTOS via CMSIS-RTOS v2 (comme `RobotSTM32FirmWare`) | même habitudes, même outillage |
 | Outils | STM32CubeIDE + CubeMX, code en C | comme les autres projets `STM32/` |
@@ -120,6 +120,7 @@ Les cartes arrivent bientôt. D'ici là, tout ce qui ne dépend pas du matériel
 | Inférence du réseau en C | sortie identique (à 1e-5 près) à PyTorch sur les mêmes entrées |
 | Port des modules d'équilibrage | tests existants de `STM32/tests` |
 | Architecture des tâches, priorités, échanges sans verrou | revue de code ; test PC des tampons |
+| **Protocole CAN/USB** ✅ fait | 21 tests PC (`tests/host`, `make CC="zig cc"`) ; compile pour Cortex-M7 |
 
 ## 5. Étapes
 
@@ -139,7 +140,7 @@ Chaque étape se termine par un test sur la carte. On ne passe à la suivante qu
 | 8 | **Sécurité** : nFAULT, surintensité, sur/sous-tension, résistance de freinage, watchdog | chaque défaut provoqué coupe les ponts proprement |
 | 9 | **IMU + télémétrie** : port du pilote ICM-45686 et du protocole de télémétrie | mêmes données qu'avec `RobotSTM32FirmWare` |
 | 10 | **Équilibrage** : port du contrôleur (`ff_cascade` ou autre **❓**) | le robot tient debout |
-| 11 | Commandes extérieures (Jetson / ESP32 / CAN **❓**) | consigne de vitesse/cap depuis l'extérieur |
+| 11 | Commandes extérieures : branchement du protocole sur FDCAN1 et USB CDC | consigne de couple des deux roues depuis le PC (USB) et la Jetson (CAN) |
 
 ## 6. Risques connus
 
@@ -154,12 +155,12 @@ Direction générale :
 1. Codeurs : **MT6835** (décidé). ❓ Moteurs : non bloquant pour le firmware (R, L, paires de pôles, décalage
    mesurés à la calibration) mais à vérifier avant la mise sous puissance : courant demandé ≤ ~3 A continu / 8 A crête
    du DRV8316, vitesse max avec le KV et une batterie 4S, valeurs de départ des gains de courant.
-2. ❓ **Reprise du code d'équilibrage** : porter les modules de `RobotSTM32FirmWare`
+2. ❓ (reporté) **Reprise du code d'équilibrage** : porter les modules de `RobotSTM32FirmWare`
    (pilote IMU, fusion, `ff_cascade`, télémétrie) ou repartir d'une base minimale ? Plus tard, politique RL d'IsaacPoc ?
 3. **État de la carte** : pas encore reçue (arrivée prochaine) → on avance sur ce qui se teste sur PC (§4).
    MCU : **H743VI**, quartz Y1 : **16 MHz** (décidés).
-4. Interface de commande : **CAN et USB** (décidé). ❓ Protocole CAN : reprendre celui des ODrive (« CAN Simple »,
-   que le code Jetson/STM32 actuel connaît déjà) ou un protocole à nous ?
+   Équilibrage : **reporté**, on s'occupe d'abord du FOC et des communications.
+4. Interface de commande : **CAN et USB**, protocole maison inspiré de CAN Simple (décidé, `docs/CAN_PROTOCOL.md`).
 
 Détails (à trancher au fil des étapes) :
 5. Fréquence PWM (20 kHz proposé, inaudible) et fréquence de la boucle de vitesse.
